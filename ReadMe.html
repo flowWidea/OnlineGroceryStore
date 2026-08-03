@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>ReadMe - Fresh Basket Online Grocery Shop</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; line-height: 1.5; color: #222; }
+        h1 { color: #2e7d32; }
+        code, pre { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+        pre { padding: 12px; overflow-x: auto; }
+        table { border-collapse: collapse; margin: 10px 0; }
+        td, th { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <h1>Fresh Basket - Online Grocery Shop</h1>
+    <p>CT081-3-3-MWM Mobile &amp; Web Multimedia - Individual Assignment</p>
+
+    <h2>Test / Grading Accounts</h2>
+    <table>
+        <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+        <tr><td>Administrator</td><td>admin</td><td>Admin@123</td></tr>
+    </table>
+    <p>New member accounts can be created from the <strong>Register</strong> page at any time.</p>
+
+    <h2>eSewa Test Payment (sandbox)</h2>
+    <p>Checkout uses eSewa's official ePay v2 <strong>UAT/sandbox environment</strong> - no real money is involved. When the "Pay with eSewa" button redirects you to eSewa's test page, log in with:</p>
+    <table>
+        <tr><th>Field</th><th>Value</th></tr>
+        <tr><td>eSewa ID</td><td>9711111111 (or ...112 / ...113 / ...114)</td></tr>
+        <tr><td>Password</td><td>Nepal@123</td></tr>
+        <tr><td>MPIN</td><td>1122</td></tr>
+        <tr><td>Token / OTP</td><td>123456</td></tr>
+    </table>
+    <p style="font-size:0.9em;color:#555;">These are eSewa's own published test credentials (developer.esewa.com.np), not anything specific to this project. After paying, eSewa redirects back to <code>Member/PaymentSuccess.aspx</code>, which verifies the HMAC-SHA256 signature on the response, cross-checks it against eSewa's server-side transaction status API, and only then marks the order as paid. Cancelling on eSewa's page sends you to <code>Member/PaymentFailure.aspx</code>, where you can retry.</p>
+
+    <h2>Setup &amp; Configuration</h2>
+    <ol>
+        <li>Open the project in Visual Studio via <strong>File &gt; Open &gt; Web Site...</strong> and select the <code>OnlineGroceryStore</code> folder.</li>
+        <li>Make sure SQL Server Express LocalDB is installed (it ships with Visual Studio's ASP.NET workload).</li>
+        <li>In <strong>SQL Server Object Explorer</strong>, right-click <code>App_Data</code> in Solution Explorer &gt; <strong>Add &gt; New Item &gt; SQL Server Database</strong>, and name it <code>GroceryDB.mdf</code>.</li>
+        <li>Double-click the new <code>GroceryDB.mdf</code>, right-click it &gt; <strong>New Query</strong>, paste the contents of <code>Database/GroceryDB_Schema.sql</code>, and execute it. This creates all tables and inserts sample categories/products plus the admin account above.</li>
+        <li>The connection string in <code>Web.config</code> already points at <code>App_Data\GroceryDB.mdf</code> via <code>|DataDirectory|</code>, so no further configuration is required.</li>
+        <li>Press <strong>F5 / Run</strong>. The site opens on the product catalog (<code>Default.aspx</code>).</li>
+    </ol>
+
+    <h2>Walkthrough</h2>
+    <ul>
+        <li><strong>Visitors</strong> can browse the product catalog and filter by category.</li>
+        <li><strong>Register</strong> to create a member account, then <strong>Login</strong>.</li>
+        <li>As a member: add products to your <strong>Cart</strong>, adjust quantities, checkout with a delivery address, then complete payment via <strong>eSewa's test page</strong> (see credentials above). Track your order under <strong>My Orders</strong> - you can also update your <strong>Profile</strong> and leave <strong>Feedback</strong>.</li>
+        <li><strong>Login as admin</strong> to reach the <strong>Admin</strong> dashboard, where you can manage <strong>Products</strong>, <strong>Categories</strong>, <strong>Users</strong>, and <strong>Orders</strong> (move orders through Pending &rarr; Out for Delivery &rarr; Delivered, or Cancel them).</li>
+    </ul>
+
+    <h2>Project Structure</h2>
+    <pre>
+OnlineGroceryStore/
+  App_Code/            Shared C# helper classes (DBHelper, PasswordHelper, EsewaHelper)
+  App_Data/             GroceryDB.mdf lives here (create it per step 3 above)
+  Admin/                Admin-only pages (folder-level Web.config restricts to Role=Admin)
+  Member/               Member-only pages incl. Cart, Payment.aspx (eSewa checkout),
+                         PaymentSuccess.aspx / PaymentFailure.aspx (callback handling)
+  Controls/             Reusable ASP.NET user control (OrderStatusBadge.ascx)
+  Database/             GroceryDB_Schema.sql (run once) + AddEsewaColumns.sql (only if
+                         you created the DB before payment support was added)
+  Styles/               site.css - mobile-first responsive stylesheet
+  Site.Master           Shared layout / navigation
+  Default.aspx          Product catalog (home page)
+  Register.aspx, Login.aspx, Feedback.aspx
+  Global.asax            Wires up role-aware Forms Authentication
+    </pre>
+
+</body>
+</html>
